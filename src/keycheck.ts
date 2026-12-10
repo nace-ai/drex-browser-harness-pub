@@ -3,7 +3,7 @@
 // tokens of one word, which is free; the OpenAI and Fireworks checks ask for a two-word answer (a key can list models
 // while its account has no credits left, and only a real call shows that).
 import { NACE_CLIENT, NACE_CLIENT_HEADER } from "./client-id.ts";
-import { DREX_MODEL, DREX_URL, bodyOf, wrongModelMessage } from "./drex.ts";
+import { DREX_MODEL, DREX_URL, bodyOf, servedBy, wrongModelMessage } from "./drex.ts";
 import { OPENROUTER_APP } from "./models.ts";
 import type { KeyCheck, LlmKeyCheck, ProviderId } from "./types.ts";
 
@@ -33,7 +33,8 @@ export async function checkDrexKey(key: string | undefined, fetchFn: FetchFn = f
       return { ok: false, message: `Drex rejected this key (HTTP ${r.status}).` };
     if (!r.ok) return { ok: false, message: `Drex answered HTTP ${r.status}. ${await reason(r)}`.trim() };
     const j = bodyOf(await r.json());
-    if (j.model && j.model !== DREX_MODEL) return { ok: false, message: wrongModelMessage(DREX_MODEL, j.model) };
+    if (j.model && !servedBy(DREX_MODEL, j.model))
+      return { ok: false, message: wrongModelMessage(DREX_MODEL, j.model) };
     return { ok: true, message: "Works with Drex Max." };
   } catch (e) {
     return { ok: false, message: `Couldn't reach Drex: ${(e as Error).message}` };

@@ -49,8 +49,9 @@ test("a 422 'images require drex-max' says the key has no Drex Max, without retr
   assert.equal(calls, 1);
 });
 
-test("Drex Max's own answer, and an answer that names no model, go through", async (t) => {
-  for (const model of ["drex-max", undefined]) {
+// Drex now names the pinned version that served the request: "drex-max" is a retired id, answered as "drex-max-v1.2"
+test("Drex Max's own answer, a pinned Drex Max version, and an answer that names no model, go through", async (t) => {
+  for (const model of ["drex-max", "drex-max-v1.2", undefined]) {
     t.mock.method(globalThis, "fetch", async () => answer(model));
     const r = await new Drex({ key: "fixture" }).ask("state", questions);
     assert.equal(r.answers.done.noul, 0.6);
@@ -63,6 +64,7 @@ test("checking a Drex key says whether it gets Drex Max", async () => {
     ok: true,
     message: "Works with Drex Max.",
   });
+  assert.equal((await checkDrexKey("k", fake(200, { model: "drex-max-v1.2", answers: {} }))).ok, true);
   const other = await checkDrexKey("k", fake(200, { model: "drex-v2.0", answers: {} }));
   assert.equal(other.ok, false);
   assert.match(other.message, /gets drex-v2\.0, not Drex Max/);
