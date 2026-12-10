@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 Each entry names the part it changes: the Chrome extension or the local runner (`nace-browser`).
 
+## [0.1.8] - 2026-12-10
+
+### Changed
+
+- **Local runner**: published to npm as [`@nace-ai/browser`](https://www.npmjs.com/package/@nace-ai/browser).
+  `npm install -g @nace-ai/browser` puts `nace-browser` on your PATH, and every MCP snippet in the README and
+  `docs/runner.md` now starts the server as `nace-browser mcp`. The package needs Node 20 or later. Building from a
+  checkout still works, for running your own changes ("From a checkout" in `docs/runner.md`).
+
 ## [0.1.7] - 2026-11-04
 
 ### Changed
