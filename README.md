@@ -30,16 +30,16 @@ risky (pay, send, delete, publish, place an order) unless a person approves it. 
 
 | | Who it's for | How you run it |
 | --- | --- | --- |
-| **Local runner** (`nace-browser`) | Coding agents on your machine: Claude Code, Codex, Cursor, Hermes, Pi and any agent with a shell | An MCP server (`nace-browser mcp`) or a CLI (`nace-browser run --json`) that drives its own Chromium. Build it from this repository. |
+| **Local runner** (`nace-browser`) | Coding agents on your machine: Claude Code, Codex, Cursor, Hermes, Pi and any agent with a shell | An MCP server (`nace-browser mcp`) or a CLI (`nace-browser run --json`) that drives its own Chromium. Install it from npm: `@nace-ai/browser`. |
 | **Chrome extension** | People, in their everyday Chrome, with approval cards for risky clicks | A side panel. Build it from this repository and load it unpacked. |
 | **Cloud runs** | Apps and servers | Not available yet. |
 
-Nothing is published to npm or the Chrome Web Store: both the runner and the extension are built from a checkout of
-this repository, as below.
+The runner is on npm as [`@nace-ai/browser`](https://www.npmjs.com/package/@nace-ai/browser). The extension is not in
+the Chrome Web Store yet: build it from a checkout of this repository, as below.
 
 ## Quick start: the MCP browser server and CLI
 
-You need Node 22.18 or later, npm and git.
+You need Node 20 or later and npm.
 
 ### 1. Get your keys
 
@@ -57,28 +57,25 @@ export ANTHROPIC_API_KEY=sk-ant-...
 Never put keys in an agent's MCP config file, a project file or a command line you might commit or share. To keep them
 out of plain-text dotfiles, read them from your OS keychain instead; see [docs/auth.md](docs/auth.md).
 
-### 2. Build the runner
+### 2. Install the runner
 
 ```bash
-git clone https://github.com/nace-ai/drex-browser-harness-pub.git drex-browser
-cd drex-browser
-npm ci
-npm run build:release                      # the extension build the runner loads, into runner/extension/
-node runner/bin/nace-browser.mjs install   # Playwright's Chromium, once (about 170 MB)
-npm link -w runner                         # optional: puts `nace-browser` on your PATH
+npm install -g @nace-ai/browser   # puts `nace-browser` on your PATH
+nace-browser install              # Playwright's Chromium, once (about 170 MB)
 ```
 
-Check it: `nace-browser --help` (or `node runner/bin/nace-browser.mjs --help`) prints the commands.
+Check it: `nace-browser --help` prints the commands. To run your own changes from a checkout instead, see
+[docs/runner.md](docs/runner.md#from-a-checkout).
 
 ### 3. Add it to your agent
 
-The MCP server is `node <checkout>/runner/bin/nace-browser.mjs mcp`, with the absolute path of your checkout. Its three
-tools are `browser_task`, `browser_login` and `browser_profiles` ([docs/mcp-tools.md](docs/mcp-tools.md)). A run takes
-from a few seconds to a few minutes, so give the tool a long timeout. Snippets for Claude Code, Codex, Cursor, Hermes
-and Pi are in [docs/runner.md](docs/runner.md#agents). For Claude Code, from the checkout:
+The MCP server is `nace-browser mcp`. Its three tools are `browser_task`, `browser_login` and `browser_profiles`
+([docs/mcp-tools.md](docs/mcp-tools.md)). A run takes from a few seconds to a few minutes, so give the tool a long
+timeout. Snippets for Claude Code, Codex, Cursor, Hermes and Pi are in [docs/runner.md](docs/runner.md#agents). For
+Claude Code:
 
 ```bash
-claude mcp add --scope user nace-browser -- node "$PWD/runner/bin/nace-browser.mjs" mcp
+claude mcp add --scope user nace-browser -- nace-browser mcp
 ```
 
 ### 4. Run a first task
@@ -94,7 +91,10 @@ screenshot are saved under `~/.nace/browser/runs/`. The result shape is in [docs
 
 ## The Chrome extension
 
+You need Node 22.18 or later, npm and git. From a checkout of this repository:
+
 ```bash
+git clone https://github.com/nace-ai/drex-browser-harness-pub.git drex-browser && cd drex-browser
 npm ci
 npm run build        # lint, types and formatting, then the extension into dist/
 ```
@@ -265,8 +265,8 @@ governed by their own terms. Details and links are in [docs/privacy.md](docs/pri
 | --- | --- |
 | `missing_keys` | The process that started the runner has no `DREX_API_KEY` or `ANTHROPIC_API_KEY`. Set them in your shell profile, start the agent from a new shell, and check that the agent passes them to MCP servers ([docs/runner.md](docs/runner.md#agents)). |
 | `internal_error` with `invalid x-api-key` or a 401 | A key is wrong or revoked. Check it in [console.nace.ai](https://console.nace.ai/dashboard/api-keys) or the Claude Console. |
-| `browser_missing` | Run `node runner/bin/nace-browser.mjs install`. On a bare Linux machine, add `--with-deps` for Chromium's system packages. |
-| `extension_missing` | Run `npm run build:release` in the checkout. |
+| `browser_missing` | Run `nace-browser install`. On a bare Linux machine, add `--with-deps` for Chromium's system packages. |
+| `extension_missing` | The package is incomplete: reinstall it with `npm install -g @nace-ai/browser`. In a checkout, run `npm run build:release`. |
 | `profile_busy` | Another run, or another Chromium, has the profile. Wait, use `--profile <other>` or `--temp-profile`. If no run is going, delete the lock file the message names (`~/.nace/browser/profiles/<name>.lock`). |
 | The agent's tool call times out | Raise the agent's MCP tool timeout to 900 seconds (Codex's default is 60 s). |
 | `blocked_login` | Run `nace-browser login <url>`, sign in in the window that opens, close it, and run the task again. |

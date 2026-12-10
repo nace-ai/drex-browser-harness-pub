@@ -3,17 +3,15 @@
 `nace-browser` runs the Drex Browser Use agent in a local Chromium, for coding agents: a CLI and an MCP server over the
 same run. Drex Max makes the clicks and keystrokes; an LLM (Claude Haiku 5.5 by default) plans, reads and checks.
 
-It is not published to npm. Build it from a checkout of the repository:
-
 ```bash
-git clone https://github.com/nace-ai/drex-browser-harness-pub.git drex-browser && cd drex-browser
-npm ci && npm run build:release
-node runner/bin/nace-browser.mjs install
-npm link -w runner            # optional: `nace-browser` on your PATH
+npm install -g @nace-ai/browser
+nace-browser install          # Playwright's Chromium, once (about 170 MB)
 # with DREX_API_KEY and ANTHROPIC_API_KEY set in your shell profile:
 nace-browser run "What is the top story?" --url https://news.ycombinator.com --json
-claude mcp add --scope user nace-browser -- node "$PWD/runner/bin/nace-browser.mjs" mcp
+claude mcp add --scope user nace-browser -- nace-browser mcp
 ```
+
+You need Node 20 or later. A Drex API key comes from [console.nace.ai](https://console.nace.ai/dashboard/api-keys).
 
 - `run --json` and the MCP tool `browser_task` return the same result shape.
 - A best-effort guard denies recognized risky clicks; `--allow-risky` disables it on the CLI. Unrecognized clicks

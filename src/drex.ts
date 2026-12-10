@@ -25,6 +25,8 @@ export function reservationTokens(state: unknown, questions: Questions, images: 
 export class WrongModel extends Error {}
 const named = (model: string): string => (model === DREX_MODEL ? "Drex Max" : model);
 const ASK = "Ask the Drex team to turn it on for the account, or use a key from an account that has it.";
+/** Drex's answer names the pinned version that served it ("drex-max" is retired and answered as "drex-max-v1.2"). */
+export const servedBy = (want: string, got: unknown): boolean => got === want || String(got).startsWith(`${want}-v`);
 export const wrongModelMessage = (want: string, got: unknown): string =>
   `This Drex key gets ${String(got)}, not ${named(want)}: its account doesn't have ${named(want)} yet. ${ASK}`;
 const noModelMessage = (want: string, said: string): string =>
@@ -105,7 +107,11 @@ export class Drex {
         throw new Error("Drex choice criteria must be a nonempty named string map");
       }
     }
-    const body = JSON.stringify({ model: this.model, state, questions, images });
+    // A Drex-compatible host may reject an empty images list (DeepInfra's /v1/decisions answers 422 "too_short" for
+    // one), so text-only requests send no images key at all; console.nace.ai accepts both shapes.
+    const body = JSON.stringify(
+      images.length ? { model: this.model, state, questions, images } : { model: this.model, state, questions },
+    );
     const reserve = reservationTokens(state, questions, images) * USD_PER_INPUT_TOKEN;
     let last = "";
     for (let attempt = 0; attempt < 7; attempt++) {
@@ -166,7 +172,7 @@ export class Drex {
             throw requestError(error as Error, ms, usd, usage);
           }
         }
-        if (j.model && j.model !== this.model)
+        if (j.model && !servedBy(this.model, j.model))
           throw requestError(new WrongModel(wrongModelMessage(this.model, j.model)), ms, usd, usage);
         return { answers: j.answers as DrexReply["answers"], usage, ms, usd: usd ?? 0, requestId: j.request_id };
       }
