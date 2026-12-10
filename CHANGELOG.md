@@ -13,6 +13,12 @@ Each entry names the part it changes: the Chrome extension or the local runner (
   `docs/runner.md` now starts the server as `nace-browser mcp`. The package needs Node 20 or later. Building from a
   checkout still works, for running your own changes ("From a checkout" in `docs/runner.md`).
 
+### Fixed
+
+- **Chrome extension and local runner**: every Drex call failed with "This Drex key gets drex-max-v1.2, not Drex Max".
+  Drex now names the pinned version that answered (`drex-max-v1.2` for `drex-max`); an answer from a Drex Max version
+  goes through, and the key check in settings accepts it too.
+
 ## [0.1.7] - 2026-11-04
 
 ### Changed
