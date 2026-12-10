@@ -9,26 +9,36 @@ It has two front ends over the same run:
 - a CLI, `nace-browser run "task" --url URL --json`, for any agent that can run a shell command;
 - an MCP server over stdio, `nace-browser mcp`, with the tools `browser_task`, `browser_login` and `browser_profiles`.
 
-The runner is not on npm: build it from a checkout of this repository. Its source is in [`runner/`](../runner).
+The runner is the npm package [`@nace-ai/browser`](https://www.npmjs.com/package/@nace-ai/browser). Its source is in
+[`runner/`](../runner).
 
 ## Install
 
-You need Node 22.18 or later, npm and git.
+You need Node 20 or later and npm.
+
+```bash
+npm install -g @nace-ai/browser   # puts `nace-browser` and `drex-browser-run` on your PATH
+nace-browser install              # Playwright's Chromium, once (about 170 MB); --with-deps on a bare Linux box
+```
+
+To update, run `npm install -g @nace-ai/browser@latest`. `npm uninstall -g @nace-ai/browser` removes it; profiles stay
+in `~/.nace/browser/profiles/`.
+
+### From a checkout
+
+To run your own changes, build the runner from a checkout of this repository instead (Node 22.18 or later and git):
 
 ```bash
 git clone https://github.com/nace-ai/drex-browser-harness-pub.git drex-browser
 cd drex-browser
 npm ci
 npm run build:release                      # writes runner/extension/ and runner/extension-loop/: no keys, no local paths
-node runner/bin/nace-browser.mjs install   # Playwright's Chromium, once (about 170 MB); --with-deps on a bare Linux box
-npm link -w runner                         # optional: puts `nace-browser` and `drex-browser-run` on your PATH
+node runner/bin/nace-browser.mjs install
+npm link -w runner                         # puts this checkout's `nace-browser` on your PATH, in place of the package
 ```
 
-`npm link -w runner` links the checkout into npm's global folder, so `nace-browser` works from any directory and
-picks up a rebuilt checkout. `npm unlink -g @nace-ai/browser` removes it. Without it, run
-`node <checkout>/runner/bin/nace-browser.mjs` wherever this page says `nace-browser`.
-
-To update, run `git pull`, `npm ci` and `npm run build:release` again.
+`npm link -w runner` links the checkout into npm's global folder, so `nace-browser` picks up a rebuilt checkout.
+`npm unlink -g @nace-ai/browser` removes it. To update, run `git pull`, `npm ci` and `npm run build:release` again.
 
 Branded Google Chrome no longer loads an unpacked extension from the command line, so the runner always uses
 Playwright's Chromium.
@@ -59,19 +69,19 @@ command lines end up in your shell history. [auth.md](auth.md) shows how to keep
 
 ## Agents
 
-In the snippets below, replace `/ABS/PATH/drex-browser` with the absolute path of your checkout (`pwd` in it prints
-it). A run takes from a few seconds to a few minutes, so give tool calls a long timeout (Codex's default is 60 s).
+The snippets below start the server as `nace-browser mcp`, the command the package puts on your PATH. A run takes from
+a few seconds to a few minutes, so give tool calls a long timeout (Codex's default is 60 s).
 
 ### Claude Code
 
 Claude Code passes its environment to the MCP servers it starts, so start it from a shell where the keys are set:
 
 ```bash
-claude mcp add --scope user nace-browser -- node /ABS/PATH/drex-browser/runner/bin/nace-browser.mjs mcp
+claude mcp add --scope user nace-browser -- nace-browser mcp
 ```
 
-Or, after `npm link -w runner`, install the plugin from this repository. It adds the same server (as `nace-browser
-mcp`) and a short skill that tells Claude when to reach for the browser, and when not to:
+Or install the plugin from this repository. It adds the same server (as `nace-browser mcp`) and a short skill that
+tells Claude when to reach for the browser, and when not to:
 
 ```bash
 claude plugin marketplace add nace-ai/drex-browser-harness-pub
@@ -84,8 +94,8 @@ Codex passes only the variables named in `env_vars` to a server. `~/.codex/confi
 
 ```toml
 [mcp_servers.nace-browser]
-command = "node"
-args = ["/ABS/PATH/drex-browser/runner/bin/nace-browser.mjs", "mcp"]
+command = "nace-browser"
+args = ["mcp"]
 env_vars = ["DREX_API_KEY", "ANTHROPIC_API_KEY"]
 tool_timeout_sec = 900
 ```
@@ -99,8 +109,8 @@ so the file holds no key:
 {
   "mcpServers": {
     "nace-browser": {
-      "command": "node",
-      "args": ["/ABS/PATH/drex-browser/runner/bin/nace-browser.mjs", "mcp"],
+      "command": "nace-browser",
+      "args": ["mcp"],
       "env": { "DREX_API_KEY": "${env:DREX_API_KEY}", "ANTHROPIC_API_KEY": "${env:ANTHROPIC_API_KEY}" }
     }
   }
@@ -118,8 +128,8 @@ Hermes passes only the variables listed under `env` to a server, and `${NAME}` r
 ```yaml
 mcp_servers:
   nace-browser:
-    command: node
-    args: ["/ABS/PATH/drex-browser/runner/bin/nace-browser.mjs", "mcp"]
+    command: nace-browser
+    args: ["mcp"]
     env:
       DREX_API_KEY: "${DREX_API_KEY}"
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY}"
@@ -138,9 +148,6 @@ It can change or delete site data; the risky-click guard is best-effort, not a s
 for tasks and accounts where I authorize those effects. If `outcome.kind` is `blocked_login` or `blocked_captcha`, ask me
 to run `nace-browser login <url>`.
 ```
-
-Without `npm link -w runner`, write `node /ABS/PATH/drex-browser/runner/bin/nace-browser.mjs` instead of
-`nace-browser`.
 
 ## CLI
 
