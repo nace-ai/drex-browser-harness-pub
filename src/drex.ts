@@ -25,6 +25,8 @@ export function reservationTokens(state: unknown, questions: Questions, images: 
 export class WrongModel extends Error {}
 const named = (model: string): string => (model === DREX_MODEL ? "Drex Max" : model);
 const ASK = "Ask the Drex team to turn it on for the account, or use a key from an account that has it.";
+/** Drex's answer names the pinned version that served it ("drex-max" is retired and answered as "drex-max-v1.2"). */
+export const servedBy = (want: string, got: unknown): boolean => got === want || String(got).startsWith(`${want}-v`);
 export const wrongModelMessage = (want: string, got: unknown): string =>
   `This Drex key gets ${String(got)}, not ${named(want)}: its account doesn't have ${named(want)} yet. ${ASK}`;
 const noModelMessage = (want: string, said: string): string =>
@@ -166,7 +168,7 @@ export class Drex {
             throw requestError(error as Error, ms, usd, usage);
           }
         }
-        if (j.model && j.model !== this.model)
+        if (j.model && !servedBy(this.model, j.model))
           throw requestError(new WrongModel(wrongModelMessage(this.model, j.model)), ms, usd, usage);
         return { answers: j.answers as DrexReply["answers"], usage, ms, usd: usd ?? 0, requestId: j.request_id };
       }
