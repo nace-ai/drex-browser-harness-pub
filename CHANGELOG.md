@@ -6,6 +6,13 @@ Each entry names the part it changes: the Chrome extension or the local runner (
 
 ## Unreleased
 
+### Added
+
+- **Local runner and MCP server**: `NACE_BROWSER_MODEL` lets the person who starts `nace-browser mcp` choose the
+  planner model (any catalog id, with its provider's key), instead of MCP runs being pinned to the default model and
+  needing an Anthropic key. The calling agent still cannot choose it: it is read from the server's environment, not
+  from a tool argument.
+
 ### Fixed
 
 - **Chrome extension and local runner**: text-only Drex requests send no `images` key. An empty `images: []` was
