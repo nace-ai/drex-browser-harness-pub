@@ -1,6 +1,6 @@
 # Chrome extension settings
 
-The extension is built from this repository and loaded unpacked ([README](../README.md#the-chrome-extension)). This
+The extension is built from this repository and loaded unpacked ([README](../README.md#-the-chrome-extension)). This
 page describes the settings of version 0.1.0.
 
 Open the side panel with **Alt+Shift+D** (or the toolbar icon), then the gear icon. Settings are saved in this browser

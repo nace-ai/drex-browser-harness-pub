@@ -15,6 +15,31 @@ npm test
 
 To try the extension, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `dist/`.
 
+```bash
+npm run build                  # the default agent, into dist/
+DREX_MODE=loop npm run build   # the extension in Loop mode, into dist/
+npm run build:release          # both, for the runner: runner/extension/ (default) and runner/extension-loop/ (Loop)
+```
+
+## Repository layout
+
+| Path | What's in it |
+| --- | --- |
+| `src/` | The Chrome extension: the agent, the side panel, the providers and the site tips |
+| `runner/` | The `nace-browser` CLI and MCP server, and the cloud worker entry |
+| `mcp/` | The local MCP server a paired coding agent uses to give the extension tasks |
+| `sandbox/` | Builds the cloud worker's sandbox image (for maintainers) |
+| `plugins/`, `.claude-plugin/` | The Claude Code plugin and its marketplace entry |
+| `test/` | Unit and browser tests |
+| `e2e/` | Synthetic test pages (a mailbox, forms, menus, a checkout) and the scripts that drive the extension on them |
+| `scripts/` | Build helpers, and `readme-assets.mjs`, which renders the README's benchmark and how-it-works images |
+| `docs/` | The guides; `docs/assets/` holds the README's images, `docs/assets/src/` their sources |
+| `third_party/` | The license and upstream commit of browser-use/browser-harness |
+
+The README's hero is `docs/assets/src/hero.html`; render it with
+`uv run --with playwright --with pillow python docs/assets/src/record_hero.py` (needs Google Chrome and libwebp's
+`img2webp`).
+
 Your own keys go in your environment or in the extension's settings, never in the repository. A local `.env` is
 ignored by git; release builds refuse to include keys or local paths.
 

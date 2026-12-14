@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > **For maintainers, not for users.** Draft text for a future Chrome Web Store submission. The extension is not on
-> the Chrome Web Store; to use it, build it and load it unpacked as the [README](../README.md#the-chrome-extension)
+> the Chrome Web Store; to use it, build it and load it unpacked as the [README](../README.md#-the-chrome-extension)
 > describes. Items marked **[TBD]** are decided at submission time.
 
 ## Basics
