@@ -298,6 +298,12 @@ governed by their own terms. Details and links are in [docs/privacy.md](docs/pri
 | [docs/evals.md](docs/evals.md) | How we measure accuracy and cost, and the latest numbers |
 | [docs/worker.md](docs/worker.md) | Maintainer notes on the cloud worker entry |
 
+## Community
+
+For questions or support, reach out in the Nace Discord: https://discord.com/invite/nace-ai
+
+For news, follow Nace on [X](https://x.com/NaceAI) and [LinkedIn](https://www.linkedin.com/company/nace-ai/).
+
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md), not in a public
@@ -314,4 +320,5 @@ including its site tips, key-by-key typing and background-tab approach. Its lice
 [MIT](LICENSE). The Nace and Drex names and the Nace logo are not covered by the license.
 
 <sub>[Docs](#documentation) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) ·
+[Discord](https://discord.com/invite/nace-ai) · [X](https://x.com/NaceAI) · [LinkedIn](https://www.linkedin.com/company/nace-ai/) ·
 MIT, © 2026 [Nace AI](https://nace.ai) · [Notices](NOTICE)</sub>
