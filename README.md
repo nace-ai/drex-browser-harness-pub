@@ -302,7 +302,14 @@ governed by their own terms. Details and links are in [docs/privacy.md](docs/pri
 
 For questions or support, reach out in the Nace Discord: https://discord.com/invite/nace-ai
 
-For news, follow Nace on [X](https://x.com/NaceAI) and [LinkedIn](https://www.linkedin.com/company/nace-ai/).
+[![Join the Nace Discord][nace-discord-badge]][nace-discord] [![Follow Nace on X][nace-x-badge]][nace-x] [![Nace AI on LinkedIn][nace-linkedin-badge]][nace-linkedin]
+
+[nace-discord]: https://discord.com/invite/nace-ai
+[nace-x]: https://x.com/NaceAI
+[nace-linkedin]: https://www.linkedin.com/company/nace-ai/
+[nace-discord-badge]: https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white
+[nace-x-badge]: https://img.shields.io/badge/X-%40NaceAI-000000?logo=x&logoColor=white
+[nace-linkedin-badge]: https://img.shields.io/badge/LinkedIn-Nace%20AI-0A66C2?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIwLjQ0NyAyMC40NTJoLTMuNTU0di01LjU2OWMwLTEuMzI4LS4wMjctMy4wMzctMS44NTItMy4wMzctMS44NTMgMC0yLjEzNiAxLjQ0NS0yLjEzNiAyLjkzOXY1LjY2N0g5LjM1MVY5aDMuNDE0djEuNTYxaC4wNDZjLjQ3Ny0uOSAxLjYzNy0xLjg1IDMuMzctMS44NSAzLjYwMSAwIDQuMjY3IDIuMzcgNC4yNjcgNS40NTV2Ni4yODZ6TTUuMzM3IDcuNDMzYy0xLjE0NCAwLTIuMDYzLS45MjYtMi4wNjMtMi4wNjUgMC0xLjEzOC45Mi0yLjA2MyAyLjA2My0yLjA2MyAxLjE0IDAgMi4wNjQuOTI1IDIuMDY0IDIuMDYzIDAgMS4xMzktLjkyNSAyLjA2NS0yLjA2NCAyLjA2NXptMS43ODIgMTMuMDE5SDMuNTU1VjloMy41NjR2MTEuNDUyek0yMi4yMjUgMEgxLjc3MUMuNzkyIDAgMCAuNzc0IDAgMS43Mjl2MjAuNTQyQzAgMjMuMjI3Ljc5MiAyNCAxLjc3MSAyNGgyMC40NTFDMjMuMiAyNCAyNCAyMy4yMjcgMjQgMjIuMjcxVjEuNzI5QzI0IC43NzQgMjMuMiAwIDIyLjIyMiAwaC4wMDN6Ii8%2BPC9zdmc%2BCg%3D%3D
 
 ## Contributing and security
 
