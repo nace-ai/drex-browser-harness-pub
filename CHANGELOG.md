@@ -79,7 +79,7 @@ Each entry names the part it changes: the Chrome extension or the local runner (
   carry on alone. There is no planner and no rescue or replan step; a run ends after 30 turns. The LLM's own click or
   keystroke stays bound to the control it saw (its node and tab): a control that was replaced or removed is refused, and
   the LLM gets a fresh view of the page. Page text reaches the LLM inside per-run markers it is told not to take
-  instructions from. The default mode is unchanged. See [Benchmarks](README.md#benchmarks).
+  instructions from. The default mode is unchanged. See [Benchmarks](README.md#-benchmarks).
 
 ### Changed
 

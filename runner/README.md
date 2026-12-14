@@ -1,5 +1,7 @@
 # nace-browser
 
+![Drex Browser Use, by Nace.AI: tell it the task, Drex makes the clicks. An LLM plans the steps and Drex Max makes each move on the page, then the run stops before checkout.](https://raw.githubusercontent.com/nace-ai/drex-browser-harness-pub/main/docs/assets/hero-light.webp)
+
 `nace-browser` runs the Drex Browser Use agent in a local Chromium, for coding agents: a CLI and an MCP server over the
 same run. Drex Max makes the clicks and keystrokes; an LLM (Claude Haiku 5.5 by default) plans, reads and checks.
 
@@ -27,7 +29,8 @@ You need Node 20 or later. A Drex API key comes from [console.nace.ai](https://c
 - Profiles live in `~/.nace/browser/profiles/<name>`, one run at a time each; `--temp-profile` uses a throwaway one.
 - Keys come only from the environment and are never written to disk. Keep them out of MCP config files.
 
-Full documentation, with setups for Claude Code, Codex, Cursor, Hermes and Pi:
+Setup for Claude Code, Codex, pi, Cursor, OpenCode, Hermes and other MCP clients:
+https://github.com/nace-ai/drex-browser-harness-pub#-add-it-to-your-agent. Full documentation:
 https://github.com/nace-ai/drex-browser-harness-pub/blob/main/docs/runner.md
 
 ## Community

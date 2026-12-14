@@ -1,0 +1,317 @@
+<!doctype html>
+<!--
+  The README hero: the Nace header and a Drex Browser Use run, animated. record_hero.py renders it to
+  docs/assets/hero-{dark,light}.webp. Open it in a browser to watch it loop (?theme=light for the light one,
+  &t=<seconds> for one still frame).
+
+  Drex, the T-rex, sits by the wordmark. When the task comes in, the LLM plans four steps and Drex hops from control to
+  control on the page, making each move; the LLM checks the result and the run stops before checkout.
+
+  The page is a mock and the run is shortened. Its steps and moves follow the real DoorDash run in docs/assets/demo.webp;
+  the footer's numbers are that run's (README, under the demo). Change them together.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #12120f; --grid: rgba(255, 255, 255, 0.035); --text: #eeede6; --muted: #a09f97; --faint: #4a4944;
+    --accent: #2fe0b0; --accent-bg: rgba(47, 224, 176, 0.08); --card: #191915; --line: #2d2d28; --edge: #34342e;
+    --chip: #1c1c18; --block: #26261f; --llm: #e0a84f; --llm-bg: rgba(224, 168, 79, 0.1); --logo: url(../nace-logo-white.svg);
+  }
+  .light {
+    --bg: #faf9f5; --grid: rgba(0, 0, 0, 0.045); --text: #151512; --muted: #5a5952; --faint: #c9c7be;
+    --accent: #0c9c78; --accent-bg: rgba(12, 156, 120, 0.07); --card: #ffffff; --line: #e0ded5; --edge: #d3d1c7;
+    --chip: #f3f2ec; --block: #ecebe4; --llm: #b26f0e; --llm-bg: rgba(178, 111, 14, 0.08); --logo: url(../nace-logo-black.svg);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 780px; overflow: hidden; }
+  body {
+    background: var(--bg); color: var(--text); position: relative;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 60px 60px; background-position: -1px -1px;
+    font-family: -apple-system, "Helvetica Neue", sans-serif;
+  }
+  .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+  .abs { position: absolute; }
+
+  .brand { left: 56px; top: 40px; display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: 0.18em; color: var(--muted); }
+  .cube { width: 32px; height: 34px; background: var(--logo) center / contain no-repeat; }
+  h1 { left: 52px; top: 84px; font-family: ui-serif, "New York", Georgia, serif; font-weight: 400; font-size: 76px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+  .tag { left: 56px; top: 180px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { left: 760px; top: 84px; width: 384px; font-size: 17px; line-height: 1.5; color: var(--muted); }
+  .chips { left: 760px; top: 180px; display: flex; gap: 8px; }
+  .chip { font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); background: var(--chip); border-radius: 4px; }
+
+  .ask { left: 56px; top: 232px; width: 1088px; height: 46px; border: 1px solid var(--line); background: var(--card); border-radius: 8px;
+         display: flex; align-items: center; gap: 18px; padding: 0 18px; }
+  .label { font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
+  .ask .q { font-size: 17px; white-space: pre; }
+  .caret { display: inline-block; width: 2px; height: 19px; background: var(--accent); vertical-align: -3px; margin-left: 1px; }
+
+  /* The browser: a mock store page. */
+  .win { left: 56px; top: 296px; width: 700px; height: 328px; border: 1px solid var(--edge); background: var(--card); border-radius: 8px; overflow: hidden; }
+  .bar { position: absolute; left: 0; right: 0; top: 0; height: 34px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+  .url { margin-left: 12px; flex: 1; height: 22px; border-radius: 11px; background: var(--chip); border: 1px solid var(--line);
+         font-size: 12px; color: var(--muted); display: flex; align-items: center; padding: 0 12px; }
+  .el { position: absolute; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; display: flex; align-items: center; padding: 0 12px; white-space: nowrap; }
+  .box { background: var(--bg); }
+  .pill { border-radius: 16px; background: var(--chip); }
+  .blk { position: absolute; background: var(--block); border-radius: 3px; }
+  .row { position: absolute; left: 20px; width: 658px; height: 56px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+  .row .thumb { position: absolute; left: 8px; top: 8px; width: 40px; height: 40px; border-radius: 4px; background: var(--block); }
+  .row .nm { position: absolute; left: 60px; top: 10px; font-size: 14px; font-weight: 600; }
+  .row .meta { position: absolute; left: 60px; top: 31px; font-size: 12px; color: var(--muted); }
+  .row .price { position: absolute; right: 52px; top: 19px; font-size: 13px; color: var(--muted); }
+  .plus { position: absolute; right: 10px; top: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--edge); background: var(--chip);
+          display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .badge { position: absolute; right: 12px; top: 17px; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--accent); color: var(--bg); font-weight: 600; }
+  .menu { position: absolute; border: 1px solid var(--edge); background: var(--card); border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
+  .opt { position: absolute; left: 8px; right: 8px; height: 30px; border-radius: 4px; font-size: 13px; display: flex; align-items: center; padding: 0 10px; }
+  .sheet { position: absolute; right: 0; top: 34px; bottom: 0; width: 300px; border-left: 1px solid var(--edge); background: var(--card); }
+  .check { position: absolute; left: 20px; width: 260px; height: 36px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 10px; padding: 0 10px; }
+  .tick { width: 16px; height: 16px; border: 1.5px solid var(--muted); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--bg); }
+  .cta { position: absolute; left: 20px; width: 260px; height: 38px; border-radius: 6px; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 600;
+         display: flex; align-items: center; justify-content: center; }
+  .hot { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-bg); }
+  .ripple { position: absolute; border: 2px solid var(--accent); border-radius: 50%; pointer-events: none; z-index: 4; }
+
+  /* The run log. */
+  .log { left: 776px; top: 296px; width: 368px; height: 328px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 12px 14px; }
+  .log .head { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .entry { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; height: 24px; white-space: nowrap; overflow: hidden; }
+  .who { font-size: 10px; letter-spacing: 0.08em; padding: 1px 6px; border-radius: 3px; flex: none; width: 42px; text-align: center; }
+  .who.drex { color: var(--accent); background: var(--accent-bg); border: 1px solid var(--accent); }
+  .who.llm { color: var(--llm); background: var(--llm-bg); border: 1px solid var(--llm); }
+  .who.stop { color: var(--muted); border: 1px solid var(--edge); }
+  .entry .x { overflow: hidden; text-overflow: ellipsis; }
+
+  /* The plan's four steps. */
+  .step { position: absolute; top: 640px; width: 260px; height: 76px; border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 10px 14px; }
+  .step .k { font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
+  .step .v { font-size: 15px; margin-top: 6px; }
+  .step.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+  .step.on .k, .step.done .k { color: var(--accent); }
+  .step.done { border-color: var(--accent); background: var(--accent-bg); }
+
+  .dino { position: absolute; z-index: 5; }
+  .dino rect { fill: var(--accent); }
+  .dino rect.eye { fill: var(--bg); }
+
+  .foot { top: 740px; font-size: 12px; color: var(--muted); }
+  .foot b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="abs brand mono"><div class="cube"></div>NACE.AI</div>
+  <h1 class="abs" id="title">Drex Browser Use</h1>
+  <div class="abs tag">Tell it the task. Drex makes the clicks.</div>
+  <div class="abs sub">A browser agent for your coding agent, and for you. Drex Max picks every click and keystroke; an LLM plans the task and checks the result.</div>
+  <div class="abs chips mono"><span class="chip">MCP server</span><span class="chip">CLI</span><span class="chip">Chrome side panel</span></div>
+
+  <div class="abs ask"><span class="label mono">TASK</span><span class="q" id="q"></span></div>
+
+  <div class="abs win" id="win">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url mono" id="url"></span></div>
+    <!-- The search page -->
+    <div id="pageA">
+      <div class="blk" style="left:20px;top:56px;width:70px;height:20px"></div>
+      <div class="el box" id="search" style="left:106px;top:50px;width:250px;height:32px;color:var(--muted)">Search stores and dishes</div>
+      <div class="el pill" id="sched" style="left:368px;top:50px;width:178px;height:32px">Delivery: now ▾</div>
+      <div id="results">
+        <div class="row" style="top:100px"><div class="thumb"></div><div class="nm">Burger Stand</div><div class="meta">Burgers · 4.5 ★ · 1.2 mi</div></div>
+        <div class="row" style="top:166px"><div class="thumb"></div><div class="nm">Grill House</div><div class="meta">Burgers, fries · 4.3 ★ · 2.0 mi</div></div>
+        <div class="row" style="top:232px"><div class="thumb"></div><div class="nm">Corner Diner</div><div class="meta">Breakfast, burgers · 4.6 ★ · 2.4 mi</div></div>
+      </div>
+      <div class="blk" id="idle1" style="left:20px;top:104px;width:658px;height:72px;opacity:.55"></div>
+      <div class="blk" id="idle2" style="left:20px;top:190px;width:320px;height:96px;opacity:.55"></div>
+      <div class="blk" id="idle3" style="left:358px;top:190px;width:320px;height:96px;opacity:.55"></div>
+      <div class="menu" id="days" style="left:368px;top:88px;width:200px;height:140px">
+        <div class="opt" style="top:8px">Today</div>
+        <div class="opt" style="top:40px">Mon, 9–10 AM</div>
+        <div class="opt" id="tue" style="top:72px">Tue, 9–10 AM</div>
+        <div class="opt" style="top:104px">Wed, 9–10 AM</div>
+      </div>
+    </div>
+    <!-- The store page -->
+    <div id="pageB">
+      <div class="abs" style="left:20px;top:50px;font-size:18px;font-weight:600">Burger Stand</div>
+      <div class="abs mono" style="left:20px;top:76px;font-size:12px;color:var(--muted)">Delivery Tue, 9–10 AM · Most ordered</div>
+      <div class="row" style="top:100px"><div class="thumb"></div><div class="nm">Double Cheeseburger</div><div class="meta">Two beef patties, cheese</div><div class="price">$5.49</div><div class="plus" id="add">+</div><div class="badge" id="qty">1 ×</div></div>
+      <div class="row" style="top:166px"><div class="thumb"></div><div class="nm">Fries</div><div class="meta">Medium</div><div class="price">$2.79</div><div class="plus">+</div></div>
+      <div class="row" style="top:232px"><div class="thumb"></div><div class="nm">Breakfast Wrap</div><div class="meta">Until 10:30 AM</div><div class="price">$4.19</div><div class="plus">+</div></div>
+      <div class="sheet" id="sheet">
+        <div class="abs" style="left:20px;top:16px;font-size:15px;font-weight:600">Double Cheeseburger</div>
+        <div class="abs mono" style="left:20px;top:44px;font-size:11px;color:var(--muted);letter-spacing:.1em">ADD A DRINK</div>
+        <div class="check" style="top:66px"><span class="tick"></span>Coca-Cola <span style="margin-left:auto;color:var(--muted)">+$1.89</span></div>
+        <div class="check" id="coke" style="top:110px"><span class="tick" id="cokeTick"></span>Diet Coke <span style="margin-left:auto;color:var(--muted)">+$1.89</span></div>
+        <div class="check" style="top:154px"><span class="tick"></span>Water <span style="margin-left:auto;color:var(--muted)">+$1.29</span></div>
+        <div class="cta" id="cart" style="top:224px">Add to cart</div>
+      </div>
+    </div>
+    <div class="el pill mono" id="cartPill" style="left:588px;top:50px;width:92px;height:32px;justify-content:center">Cart 0</div>
+  </div>
+
+  <div class="abs log" id="log"><div class="head"><span class="label mono">RUN LOG</span><span class="label mono" id="moves">0 moves</span></div><div id="entries"></div></div>
+  <div id="steps"></div>
+  <div id="ripples"></div>
+  <div class="dino" id="dino"></div>
+
+  <div class="abs foot mono" style="left:56px">Mock page, shortened · the steps and moves follow a real DoorDash run</div>
+  <div class="abs foot mono" style="right:56px">The real run: <b>16 moves</b>, all by Drex Max · <b>$0.006</b></div>
+<script>
+const TASK = "Order me some burger and diet coke on Tuesday morning";
+const STEPS = [["01 · SEARCH", "Searches for “burger”"], ["02 · SCHEDULE", "Sets Tuesday delivery"],
+               ["03 · CHOOSE", "Picks a Double Cheeseburger"], ["04 · ADD", "Adds a Diet Coke to the cart"]];
+const TYPE_TASK = [0.5, 2.3];
+const PLAN = 2.6;                        // the LLM's plan: the steps appear
+// Drex's moves: when it lands on the control and taps it, the control, the step and the log line.
+const MOVES = [
+  { t: 3.5, on: "search", step: 0, log: "typed “burger” into Search" },
+  { t: 4.6, on: "search", step: 0, log: "pressed Enter", stay: true },
+  { t: 5.6, on: "sched", step: 1, log: "clicked Delivery: now" },
+  { t: 6.6, on: "tue", step: 1, log: "picked Tue, 9–10 AM" },
+  { t: 7.6, on: "results", step: 2, log: "opened Burger Stand", at: [130, 110] },
+  { t: 8.6, on: "add", step: 2, log: "clicked + on Double Cheeseburger" },
+  { t: 9.6, on: "coke", step: 3, log: "ticked Diet Coke" },
+  { t: 10.6, on: "cart", step: 3, log: "clicked Add to cart" },
+];
+const CHECK = 11.4, STOP = 12.0, HOMEAGAIN = 12.4;
+const END = 16.5, POSTER = 3.5;     // the GIF opens on the finished run, t = END - POSTER
+
+// Drex, in pixels: '#' body, 'e' eye. A head (closed or open), a body, and legs.
+const HEAD = {
+  shut: ["..............#########.", ".............##e########", ".............###########", ".............###########",
+         ".............######.....", ".............#########..", "#...........######......", "#..........########....."],
+  open: ["..............#########.", ".............##e########", ".............###########", ".............###########",
+         ".............####.#.#.#.", ".............###........", "#...........####.#.#.#..", "#..........##########..."],
+};
+const BODY = ["##........##########....", "###......###########.#..", "####...##############...", ".##################.....",
+              "..################......", "...##############.......", "....############........", ".....#########.........."];
+const LEGS = ["......###..###..........", "......##....##..........", "......##....##..........", "......###...###........."];
+const U = 2.1, DW = 24 * U, DH = 20 * U;
+
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const lerp = (a, b, p) => a + (b - a) * p;
+const $ = (id) => document.getElementById(id);
+if (new URLSearchParams(location.search).get("theme") === "light") document.body.classList.add("light");
+
+function pixels(rows, y0, cls) {
+  let out = "";
+  rows.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c === "#") out += `<rect x="${x}" y="${y + y0}" width="1.02" height="1.02"/>`;
+    if (c === "e") out += `<rect class="eye" x="${x}" y="${y + y0}" width="1" height="1"/>`;
+  }));
+  return `<g class="${cls}">${out}</g>`;
+}
+const dino = $("dino");
+dino.innerHTML = `<svg viewBox="0 0 24 20" width="${DW}" height="${DH}" shape-rendering="crispEdges">` +
+  pixels(HEAD.shut, 0, "h-shut") + pixels(HEAD.open, 0, "h-open") + pixels(BODY, 8, "body") + pixels(LEGS, 16, "legs") + `</svg>`;
+const shut = dino.querySelector(".h-shut"), open = dino.querySelector(".h-open");
+
+STEPS.forEach(([k, v], i) => {
+  const el = document.createElement("div");
+  el.className = "step"; el.style.left = 56 + i * 276 + "px";
+  el.innerHTML = `<div class="k mono">${k}</div><div class="v">${v}</div>`;
+  $("steps").appendChild(el);
+});
+const stepEls = [...$("steps").children];
+const LOG = [{ t: PLAN, who: "llm", x: "planned 4 steps from the task" },
+  ...MOVES.map((m) => ({ t: m.t, who: "drex", x: m.log })),
+  { t: CHECK, who: "llm", x: "checked: burger and Diet Coke in the cart" },
+  { t: STOP, who: "stop", x: "done, stopped before checkout" }];
+for (const e of LOG) {
+  const el = document.createElement("div");
+  el.className = "entry";
+  el.innerHTML = `<span class="who mono ${e.who}">${{ drex: "DREX", llm: "LLM", stop: "END" }[e.who]}</span><span class="x">${e.x}</span>`;
+  $("entries").appendChild(el); e.el = el;
+}
+
+// Where Drex stands for each move: feet on the control's top edge, a little in from its left.
+const home = (() => { const r = $("title").getBoundingClientRect(); return { x: r.right + 22 + DW / 2, y: r.top + 70 }; })();
+for (const m of MOVES) {
+  const r = $(m.on).getBoundingClientRect();
+  const off = m.at || [Math.min(46, r.width / 2), 0];
+  m.x = r.left + off[0]; m.y = r.top + off[1];
+  m.cx = r.left + (m.at ? m.at[0] : Math.min(46, r.width / 2)); m.cy = r.top + (m.at ? m.at[1] + 18 : r.height / 2);
+}
+const HOP = 0.5;      // s in the air between controls
+const ripples = MOVES.map(() => { const d = document.createElement("div"); d.className = "ripple"; $("ripples").appendChild(d); return d; });
+
+function dinoAt(t) {
+  // Path: home → each move's spot (landing HOP before the tap... the tap is at m.t) → home.
+  const pts = [{ x: home.x, y: home.y, t: MOVES[0].t - 0.2 }, ...MOVES.map((m) => ({ x: m.x, y: m.y, t: m.t })),
+               { x: home.x, y: home.y, t: HOMEAGAIN + HOP + 0.3 }];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], start = b.t - HOP - (i === pts.length - 1 ? 0.3 : 0.15), land = b.t - 0.15 * (i < pts.length - 1);
+    if (t < start) return { x: a.x, y: a.y, f: i > 1 && pts[i - 2].x > a.x ? -1 : 1 };
+    if (t < land) {
+      const p = ease(seg(t, start, land)), h = 40 + Math.abs(b.x - a.x) * 0.12;
+      return { x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p) - h * 4 * p * (1 - p), f: b.x >= a.x ? 1 : -1 };
+    }
+  }
+  return { x: home.x, y: home.y, f: 1 };
+}
+
+function render(t) {
+  // The task, typed.
+  const n = Math.round(TASK.length * seg(t, ...TYPE_TASK));
+  $("q").innerHTML = TASK.slice(0, n) + (t < TYPE_TASK[1] + 0.3 && t > 0.2 && Math.floor(t * 3) % 2 === 0 ? '<span class="caret"></span>' : "");
+
+  // The page.
+  const typed = "burger".slice(0, Math.round(6 * seg(t, 3.5, 4.1)));
+  const searched = t >= 4.6, scheduled = t >= 6.6, inStore = t >= 7.6, ticked = t >= 9.6, added = t >= 10.6;
+  $("url").textContent = inStore ? "food.example/store/burger-stand" : searched ? "food.example/search?q=burger" : "food.example";
+  $("pageA").style.display = inStore ? "none" : ""; $("pageB").style.display = inStore ? "" : "none";
+  const s = $("search");
+  s.textContent = typed || "Search stores and dishes"; s.style.color = typed ? "var(--text)" : "var(--muted)";
+  s.classList.toggle("hot", t >= 3.4 && t < 4.7);
+  $("results").style.opacity = searched ? 1 : 0;
+  for (const id of ["idle1", "idle2", "idle3"]) $(id).style.opacity = searched ? 0 : 0.55;
+  $("sched").textContent = scheduled ? "Tue, 9–10 AM ▾" : "Delivery: now ▾";
+  $("sched").classList.toggle("hot", t >= 5.5 && t < 6.7);
+  $("days").style.display = t >= 5.6 && t < 6.75 ? "" : "none";
+  $("tue").style.background = t >= 6.3 ? "var(--accent-bg)" : "";
+  $("sheet").style.display = t >= 8.6 && t < 10.75 ? "" : "none";
+  $("cokeTick").style.background = ticked ? "var(--accent)" : ""; $("cokeTick").style.borderColor = ticked ? "var(--accent)" : "";
+  $("cokeTick").textContent = ticked ? "✓" : "";
+  $("coke").classList.toggle("hot", t >= 9.5 && t < 10.6);
+  $("cart").style.boxShadow = t >= 10.5 && t < 10.75 ? "0 0 0 3px var(--accent-bg)" : "";
+  $("qty").style.display = added ? "" : "none";
+  $("add").style.display = added ? "none" : "";
+  const cp = $("cartPill");
+  cp.textContent = added ? "Cart 2" : "Cart 0"; cp.classList.toggle("hot", t >= STOP);
+
+  // The plan, the log and the move count.
+  const current = MOVES.filter((m) => m.t <= t + 0.3).reduce((a, m) => m.step, 0);
+  stepEls.forEach((el, i) => {
+    el.style.opacity = seg(t, PLAN, PLAN + 0.3) * 0.75 + 0.25;
+    const done = t >= CHECK || (t >= PLAN && i < current);
+    el.classList.toggle("done", done); el.classList.toggle("on", !done && t >= PLAN && i === current);
+  });
+  for (const e of LOG) { const p = seg(t, e.t, e.t + 0.2); e.el.style.opacity = p; e.el.style.transform = `translateY(${(1 - p) * 6}px)`; }
+  const made = MOVES.filter((m) => m.t <= t).length;
+  $("moves").textContent = `${made} move${made === 1 ? "" : "s"}`;
+
+  // Drex and its taps.
+  const d = dinoAt(t);
+  dino.style.left = d.x - DW / 2 + "px"; dino.style.top = d.y - DH + "px";
+  dino.style.transform = d.f < 0 ? "scaleX(-1)" : "";
+  const biting = MOVES.some((m) => t >= m.t - 0.05 && t < m.t + 0.15) || (t >= 3.5 && t < 4.1 && Math.floor(t * 10) % 2 === 0);
+  shut.style.display = biting ? "none" : ""; open.style.display = biting ? "" : "none";
+  MOVES.forEach((m, i) => {
+    const p = seg(t, m.t, m.t + 0.45), r = 6 + 34 * p, el = ripples[i];
+    el.style.display = p > 0 && p < 1 ? "" : "none";
+    Object.assign(el.style, { left: m.cx - r + "px", top: m.cy - r + "px", width: 2 * r + "px", height: 2 * r + "px", opacity: 1 - p });
+  });
+}
+window.render = render; window.END = END; window.POSTER = POSTER;
+const still = new URLSearchParams(location.search).get("t");
+if (still !== null) render(parseFloat(still));
+else { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % END); requestAnimationFrame(loop); })(); }
+</script>
+</body>
+</html>

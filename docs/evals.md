@@ -102,6 +102,12 @@ How to read these numbers:
   them change something; tasks that only read, and the shop, are not in this set.
 - **Loop mode ships in release builds from 0.1.7** and is the runner's default (see the [CHANGELOG](../CHANGELOG.md)). The tables above measured 0.1.6 on task sets its code was developed on.
 
+**Untuned tasks.** On 43 WebArena-Verified tasks fixed before any 0.1.7 work and not tuned on (19 admin panel, 24
+forum, 3 tries each, list prices), Loop mode passed 70% (90 of 129) at $4.9 per 1,000 tasks, the default mode 58% (75
+of 129) at $6.5, and Claude Code with Haiku 5.5 80% (103 of 129) at $6.3. Loop mode is more accurate and cheaper than
+the default mode and still less accurate than Claude Code; 43 tasks is a small sample. Loop mode costs about 77% of
+Claude Code's price there, less than on the older task set.
+
 The README's benchmark image and table come from [`docs/assets/src/benchmarks.json`](assets/src/benchmarks.json).
 After changing it, render the images again with `node scripts/readme-assets.mjs`.
 
