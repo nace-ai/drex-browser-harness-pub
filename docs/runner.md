@@ -138,7 +138,30 @@ mcp_servers:
     timeout: 900
 ```
 
-### Pi, and any agent without MCP
+### Pi
+
+Pi passes its environment to the stdio servers it starts, and the server's progress after every move resets pi's
+per-request timeout:
+
+```bash
+pi mcp add nace-browser -- nace-browser mcp
+pi mcp list   # nace-browser: connected, 3 tools
+```
+
+### OpenCode
+
+OpenCode passes its environment to local servers. `opencode.json` in a project, or `~/.config/opencode/opencode.json`:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "nace-browser": { "type": "local", "command": ["nace-browser", "mcp"] }
+  }
+}
+```
+
+### Any agent without MCP
 
 Use the CLI with `--json`: standard output holds only the result. Tell the agent about it once, for example in
 `AGENTS.md`:
