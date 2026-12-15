@@ -144,7 +144,7 @@ pinned customer rates `prices.drex_input`, `prices.llm_input`, `prices.llm_outpu
 (nano-USD per token) and `prices.browser_second` (nano-USD per started second).
 Node reserves every physical provider request before sending it, including
 retries, using a conservative input bound and maximum output: a Drex Max call
-must use `drex-max` with at least one question and holds 262,144 tokens per
+must use `drex-latest` (or `drex-max`, which clients before 0.1.10 send) with at least one question and holds 262,144 tokens per
 question; an LLM call holds its UTF-8 body bytes, a
 framing allowance and a pixel bound for each PNG, JPEG or WebP image in a
 message's or tool result's content (its header must give both sides, each at

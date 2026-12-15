@@ -6,6 +6,10 @@
 // signing and sending the report
 export const CLEANUP_SECONDS = 10;
 
+// the model ids a funded Drex request may name: drex-latest (Drex Max's alias, sent since 0.1.10) and the retired
+// drex-max that older clients still send (Drex answers it with drex-max-v1.2). Both are Drex Max at one price.
+const DREX_MODELS = new Set(["drex-latest", "drex-max"]);
+
 // the top-level fields of a funded LLM request (those the extension's Anthropic client sends)
 const LLM_FIELDS = new Set([
   "model",
@@ -98,7 +102,7 @@ export class HostedBudget {
     let bound;
     if (kind === "drex") {
       const questions = Object.keys(body.questions ?? {}).length;
-      if (!questions || body.model !== "drex-max") throw new Error("Unsupported funded Drex request.");
+      if (!questions || !DREX_MODELS.has(body.model)) throw new Error("Unsupported funded Drex request.");
       // Drex Max enforces 262,144 tokens per question, including images.
       bound = 262144n * BigInt(questions) * this.prices.drex_input;
     } else {

@@ -4,11 +4,13 @@ import type { RunBudget } from "./run-budget.ts";
 import type { DrexAnswer, DrexReply, DrexBody, Questions, RequestUsage } from "./types.ts";
 // Drex Max client: one POST /v1/systemone per decision, with images. Production reads images since 2026-10-18
 // (checked: a blank page and an app screen get opposite answers, same as the test console).
-// Price: $0.03 per million input tokens, output free (Drex Max 1.1's list price since 2026-10-28; it was $0.06).
+// The model is drex-latest, Drex's alias for its newest Drex Max (drex-max-v2 since 2026-12-14). Plain "drex-max" is
+// retired and answered by drex-max-v1.2, so sending it would never reach v2.
+// Price: $0.04 per million input tokens, output free (drex-max-v2 and drex-max-v1.2; Drex Max 1.1 was $0.03).
 
 export const DREX_URL = "https://console.nace.ai/v1/systemone";
-export const DREX_MODEL = "drex-max";
-export const USD_PER_INPUT_TOKEN = 0.03e-6;
+export const DREX_MODEL = "drex-latest";
+export const USD_PER_INPUT_TOKEN = 0.04e-6;
 
 // Admission reserves the request's own size with a margin (text at ~3 characters a token, each image well above the
 // 2,000-3,000 tokens a screenshot costs), at most MAX_INPUT_TOKENS; the provider's usage then settles it. A request
@@ -23,10 +25,16 @@ export function reservationTokens(state: unknown, questions: Questions, images: 
  * "model": "drex-v2.0") instead of an error, and one with screenshots with HTTP 422 "images require drex-max": either
  * way the run stops at once and says so. */
 export class WrongModel extends Error {}
-const named = (model: string): string => (model === DREX_MODEL ? "Drex Max" : model);
+/** The ids that ask for Drex Max: the drex-latest alias and the retired "drex-max". */
+const DREX_MAX_IDS = new Set<unknown>(["drex-latest", "drex-max"]);
+const named = (model: string): string => (DREX_MAX_IDS.has(model) ? "Drex Max" : model);
 const ASK = "Ask the Drex team to turn it on for the account, or use a key from an account that has it.";
-/** Drex's answer names the pinned version that served it ("drex-max" is retired and answered as "drex-max-v1.2"). */
-export const servedBy = (want: string, got: unknown): boolean => got === want || String(got).startsWith(`${want}-v`);
+/** Drex's answer names the pinned version that served it: drex-latest is answered as "drex-max-v2", and the retired
+ * "drex-max" as "drex-max-v1.2". A request for drex-latest or drex-max is served by any Drex Max version. */
+export const servedBy = (want: string, got: unknown): boolean =>
+  got === want ||
+  String(got).startsWith(`${want}-v`) ||
+  (DREX_MAX_IDS.has(want) && (got === "drex-max" || String(got).startsWith("drex-max-v")));
 export const wrongModelMessage = (want: string, got: unknown): string =>
   `This Drex key gets ${String(got)}, not ${named(want)}: its account doesn't have ${named(want)} yet. ${ASK}`;
 const noModelMessage = (want: string, said: string): string =>
