@@ -49,13 +49,30 @@ test("a 422 'images require drex-max' says the key has no Drex Max, without retr
   assert.equal(calls, 1);
 });
 
-// Drex now names the pinned version that served the request: "drex-max" is a retired id, answered as "drex-max-v1.2"
-test("Drex Max's own answer, a pinned Drex Max version, and an answer that names no model, go through", async (t) => {
-  for (const model of ["drex-max", "drex-max-v1.2", undefined]) {
+test("the call asks for drex-latest, so it gets the newest Drex Max", async (t) => {
+  let sent;
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    sent = JSON.parse(options.body).model;
+    return answer("drex-max-v2");
+  });
+  await new Drex({ key: "fixture" }).ask("state", questions);
+  assert.equal(sent, "drex-latest");
+});
+
+// Drex names the pinned version that served the request: drex-latest is answered as "drex-max-v2", and the retired
+// "drex-max" as "drex-max-v1.2"
+test("an answer from any Drex Max version, or one that names no model, goes through", async (t) => {
+  for (const model of ["drex-max-v2", "drex-max-v1.2", "drex-max", "drex-latest", undefined]) {
     t.mock.method(globalThis, "fetch", async () => answer(model));
     const r = await new Drex({ key: "fixture" }).ask("state", questions);
     assert.equal(r.answers.done.noul, 0.6);
   }
+});
+
+test("a pinned Drex Max version still goes through when the caller asks for drex-max", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => answer("drex-max-v1.2"));
+  const r = await new Drex({ key: "fixture", model: "drex-max" }).ask("state", questions);
+  assert.equal(r.answers.done.noul, 0.6);
 });
 
 test("checking a Drex key says whether it gets Drex Max", async () => {
@@ -64,6 +81,7 @@ test("checking a Drex key says whether it gets Drex Max", async () => {
     ok: true,
     message: "Works with Drex Max.",
   });
+  assert.equal((await checkDrexKey("k", fake(200, { model: "drex-max-v2", answers: {} }))).ok, true);
   assert.equal((await checkDrexKey("k", fake(200, { model: "drex-max-v1.2", answers: {} }))).ok, true);
   const other = await checkDrexKey("k", fake(200, { model: "drex-v2.0", answers: {} }));
   assert.equal(other.ok, false);
@@ -125,7 +143,7 @@ test("a text-only request sends no images key; a request with images sends them"
   let bodies = [];
   t.mock.method(globalThis, "fetch", async (_url, options) => {
     bodies.push(JSON.parse(options.body));
-    return answer("drex-max");
+    return answer("drex-max-v2");
   });
   const drex = new Drex({ key: "fixture" });
   drex.runBudget = new RunBudget();

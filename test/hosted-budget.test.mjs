@@ -16,7 +16,7 @@ function funding(budget = "1000000") {
   };
 }
 const llm = { llmModel: "claude-haiku-5-5" };
-const decision = { model: "drex-max", state: "test", questions: { decision: {} } };
+const decision = { model: "drex-latest", state: "test", questions: { decision: {} } };
 
 async function fundedServer(handler, run) {
   const server = http.createServer(handler);
@@ -645,7 +645,9 @@ test("a call's reservation is its exact worst case; unbounded or unsupported bod
   try {
     const three = { ...decision, questions: { a: {}, b: {}, c: {} } };
     assert.equal(budget.reserve("drex", three).bound, 3n * 262144n);
-    for (const body of [{ ...decision, model: "drex-mini" }, { ...decision, questions: {} }, { model: "drex-max" }])
+    // drex-latest is what current clients send; drex-max is what clients before 0.1.10 send
+    assert.equal(budget.reserve("drex", { ...decision, model: "drex-max" }).bound, 262144n);
+    for (const body of [{ ...decision, model: "drex-mini" }, { ...decision, questions: {} }, { model: "drex-latest" }])
       assert.throws(() => budget.reserve("drex", body), /Unsupported funded Drex request/);
     const llmCall = (max_tokens) => ({ model: llm.llmModel, max_tokens, messages: [] });
     budget.reserve("llm", llmCall(1));
@@ -814,10 +816,10 @@ test("a funded call sends exactly the body it reserved, even when the raw body r
       const budget = new HostedBudget(funding("100000000"));
       try {
         const transport = modelTransport({ drexUrl: url, llmUrl: url, budget, signal: budget.signal });
-        const raw = '{"model":"other","state":"test","questions":{"decision":{}},"model":"drex-max"}';
+        const raw = '{"model":"other","state":"test","questions":{"decision":{}},"model":"drex-latest"}';
         await transport({ url: "https://console.nace.ai/v1/systemone", method: "POST", body: raw });
         assert.equal(received, JSON.stringify(JSON.parse(raw)));
-        assert.equal(JSON.parse(received).model, "drex-max");
+        assert.equal(JSON.parse(received).model, "drex-latest");
       } finally {
         budget.dispose();
       }

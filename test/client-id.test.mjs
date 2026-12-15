@@ -11,7 +11,7 @@ const pkg = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), "utf8
 // Drex splits at the first "/" and checks each part against its character set (lib/request-client.ts)
 const FORMAT = /^[A-Za-z0-9 ._@+-]+\/[A-Za-z0-9 ._@+-]+$/;
 const okBody = () =>
-  new Response(JSON.stringify({ model: "drex-max", answers: { done: { noul: 0.6 } }, usage: { input_tokens: 12 } }));
+  new Response(JSON.stringify({ model: "drex-max-v2", answers: { done: { noul: 0.6 } }, usage: { input_tokens: 12 } }));
 const header = (headers, name) => new Headers(headers).get(name);
 
 test("the client id is name/version from package.json, in the format Drex accepts", () => {

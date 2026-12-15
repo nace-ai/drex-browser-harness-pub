@@ -204,7 +204,7 @@ test(
     const request = {
       url: "https://console.nace.ai/v1/systemone",
       method: "POST",
-      body: JSON.stringify({ model: "drex-max", questions: { q: "What is the title?" } }),
+      body: JSON.stringify({ model: "drex-latest", questions: { q: "What is the title?" } }),
     };
     try {
       // the extension aborted before Node got its request: the call is neither reserved nor sent

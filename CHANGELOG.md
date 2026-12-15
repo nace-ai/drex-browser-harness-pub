@@ -4,6 +4,18 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 Each entry names the part it changes: the Chrome extension or the local runner (`nace-browser`).
 
+## [0.1.10] - 2026-12-14
+
+### Changed
+
+- **Chrome extension and local runner**: Drex calls ask for `drex-latest`, which Drex Max v2 (`drex-max-v2`) answers
+  since 14 December 2026. They asked for `drex-max`, a retired id that Drex answers with `drex-max-v1.2`, so no run
+  reached v2. An answer from any Drex Max version goes through, and the key check in settings accepts it too.
+- **Chrome extension and local runner**: Drex Max is metered at $0.04 per million input tokens, the price of both
+  `drex-max-v2` and `drex-max-v1.2` (it was $0.03), so shown costs and dollar run limits match what Drex bills.
+- **Local runner**: a hosted worker funds a Drex request that names `drex-latest` or `drex-max`, so clients before
+  0.1.10 keep working.
+
 ## [0.1.9] - 2026-12-14
 
 ### Added

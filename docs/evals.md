@@ -55,7 +55,7 @@ on the same machine and day.
 
 **Cost** is what the tokens each run used cost at the providers' API list prices on 30 October 2026: Claude Haiku 5.5
 at $0.10 input, $0.50 output, $0.01 cache reads and $0.125 / $0.20 cache writes per million tokens (five times that for
-prompts over 100,000 tokens), and Drex Max at $0.03 per million input tokens. For Claude Code it is recomputed from
+prompts over 100,000 tokens), and Drex Max 1.1 (requested as `drex-max`) at its then price of $0.03 per million input tokens. For Claude Code it is recomputed from
 the token counts of each request, because the CLI's own cost line has no price for Haiku 5.5. It excludes the cost of
 running the browser and the sites.
 
@@ -115,7 +115,7 @@ After changing it, render the images again with `node scripts/readme-assets.mjs`
 
 Drex Browser Use 0.1.0 (default mode), 20 October 2026, against coding agents measured on 19 and 20 October 2026 with
 the same tasks, graders and machine. These used a different MiniWoB++ set (10 task types × 2 seeds), only the shop's 10
-development tasks on WebArena-Verified, Drex Max at its then price of $0.06 per million input tokens, and a 600-second
+development tasks on WebArena-Verified, Drex Max (requested as `drex-max`) at its then price of $0.06 per million input tokens, and a 600-second
 limit for the coding agents.
 
 | Benchmark | Agent | Tasks × tries | Pass rate | $ per task | s per task |
