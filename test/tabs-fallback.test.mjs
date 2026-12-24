@@ -14,7 +14,7 @@ await build({
   format: "esm",
   packages: "external",
 });
-const { Agent } = await import(pathToFileURL(join(dir, "agent.mjs")));
+const { Agent, attachable } = await import(pathToFileURL(join(dir, "agent.mjs")));
 await rm(dir, { recursive: true, force: true });
 test("planner tab references preserve owned context for unknown, closed and out-of-window targets", async () => {
   const known = new Map([
@@ -188,4 +188,23 @@ test("with no page to resolve on, a path resolves on the first address in the ta
   // neither: a path is no address, so it is refused as before
   await assert.rejects(agentWith("Open the orders", []).openOwnTab("/admin/sales/order/"), /malformed URL/);
   assert.equal(opened.length, 3);
+});
+test("attachable allows only http(s) pages outside the Chrome Web Store, never file: or browser-internal URLs", () => {
+  for (const ok of ["http://localhost:3000/signup", "https://example.com/path?a=1#b"]) {
+    assert.equal(attachable(ok), true, ok);
+  }
+  for (const bad of [
+    "file:///etc/passwd",
+    "javascript:alert(1)",
+    "chrome://settings",
+    "chrome-extension://abcdefghijklmnopabcdefghijklmnop/sidepanel.html",
+    "data:text/html,<h1>x</h1>",
+    "about:blank",
+    "https://chrome.google.com/webstore/detail/test",
+    "https://chromewebstore.google.com/detail/test",
+    "",
+    undefined,
+  ]) {
+    assert.equal(attachable(bad), false, String(bad));
+  }
 });

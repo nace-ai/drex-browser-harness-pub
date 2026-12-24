@@ -14,3 +14,27 @@ export function agentRunOver(expect: string | undefined, plan: unknown): RunOver
 export function agentMayRead(id: number, seen: ReadonlySet<number>): boolean {
   return seen.has(id);
 }
+
+function formatBadUrl(value: unknown): string {
+  if (typeof value === "undefined" || typeof value === "function" || typeof value === "symbol") return typeof value;
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return typeof value;
+  }
+}
+
+/** An http(s) URL a coding agent asks Drex to open: refuses non-web schemes (file:, javascript:, chrome:,
+ * chrome-extension:, data:) and malformed values, matching runner/src/args.mjs's checkUrl. */
+export function checkAgentUrl(value: unknown, what = "url"): string {
+  if (typeof value !== "string") throw new Error(`${what} must be an http or https URL, not ${formatBadUrl(value)}.`);
+  let u: URL;
+  try {
+    u = new URL(value);
+  } catch {
+    throw new Error(`${what} must be an http or https URL, not ${JSON.stringify(value)}.`);
+  }
+  if (u.protocol !== "http:" && u.protocol !== "https:")
+    throw new Error(`${what} must be an http or https URL, not ${JSON.stringify(value)}.`);
+  return u.href;
+}

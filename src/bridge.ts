@@ -21,7 +21,7 @@ import type {
   RunStatus,
   Who,
 } from "./types.ts";
-import { agentMayRead, agentRunOver } from "./agent-access.ts";
+import { agentMayRead, agentRunOver, checkAgentUrl } from "./agent-access.ts";
 
 /** The worker's side of the link: what the bridge calls. run is the worker's runTask (null: no keys yet). */
 export interface BridgeHost {
@@ -82,11 +82,12 @@ export function createBridge({ run, busy, agentTab, onState }: BridgeHost): Brid
   const seen = new Set<number>(); // the tabs the coding agent's runs opened or worked in: the only ones it may read
 
   async function openTab(url: string): Promise<void> {
+    const safeUrl = checkAgentUrl(url, "url");
     const win = await lastWindow();
     const old = ownTab && (await chrome.tabs.get(ownTab).catch(() => null));
     const t = old
-      ? await chrome.tabs.update(old.id, { url, active: true })
-      : await chrome.tabs.create({ windowId: win.id, url, active: true });
+      ? await chrome.tabs.update(old.id, { url: safeUrl, active: true })
+      : await chrome.tabs.create({ windowId: win.id, url: safeUrl, active: true });
     if (!t) throw new Error("Chrome has no such tab to open the page in.");
     ownTab = t.id;
     if (t.id != null) seen.add(t.id);
@@ -153,7 +154,7 @@ export function createBridge({ run, busy, agentTab, onState }: BridgeHost): Brid
     async run({ task, url, expect, plan }) {
       if (!task) throw new Error("No task given.");
       if (busy()) throw new Error("Drex is already working on a task in this browser; wait for it to finish.");
-      if (url) await openTab(url);
+      if (url !== undefined) await openTab(url);
       const r = await run(`${task}\n${FROM_AGENT}`, agentRunOver(expect, plan));
       const worked = agentTab();
       if (worked != null) seen.add(worked);
