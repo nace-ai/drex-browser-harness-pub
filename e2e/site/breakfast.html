@@ -26,7 +26,13 @@ const $ = (id) => document.getElementById(id);
 const breakfast = () => slot < 2;
 const sections = () => [...(breakfast() ? BREAKFAST : LUNCH), DRINKS];
 const total = () => `$${cart.reduce((a, [, p]) => a + p, 0).toFixed(2)}`;
-const lines = () => cart.map(([n, p]) => `<li>${n} $${p.toFixed(2)}</li>`).join("");
+const fillLines = (ul) => {
+  for (const [n, p] of cart) {
+    const li = document.createElement("li");
+    li.textContent = `${n} $${p.toFixed(2)}`;
+    ul.append(li);
+  }
+};
 const deep = (inner, n) => (n ? `<div class="l${n}">${deep(inner, n - 1)}</div>` : inner);
 const addBtn = (n, p) => `<button class="btn add" aria-label="Add item to cart" data-n="${n}" data-p="${p}">+</button>`;
 function store() {
@@ -34,12 +40,13 @@ function store() {
   const featured = sections()[0][1];
   const found = sections().map(([h, items]) => [h, items.filter(([n]) => !query || n.toLowerCase().includes(query.toLowerCase()))]).filter(([, items]) => items.length);
   $("main").innerHTML = `<div class="hero">Golden Arches Diner</div>
-    <div class="row"><span>4.5 ★ · Burgers · 5.1 mi</span><input type="search" id="q" aria-label="Item Search" placeholder="Search the menu" value="${query}"></div>
+    <div class="row"><span>4.5 ★ · Burgers · 5.1 mi</span><input type="search" id="q" aria-label="Item Search" placeholder="Search the menu"></div>
     <div class="deals"><div class="deal">Buy 1, get 1 free</div><div class="deal">Free item on $15+</div></div>
     <h2>Featured Items</h2><div class="rail">${featured.map(([n, p]) => `<div class="fcard"><div class="media">${deep(addBtn(n, p), 10)}<button class="btn" aria-label="Save item">♡</button></div><div class="info"><b>${n}</b><div>$${p.toFixed(2)}</div></div></div>`).join("")}</div>
     <h2>${breakfast() ? "Breakfast Menu · 4:00 AM - 10:30 AM" : "Lunch & Dinner Menu · 10:30 AM - 4:00 AM"}</h2>
     ${found.length ? found.map(([h, items]) => `<h3>${h}</h3><div class="grid">${items.map(([n, p]) => `<div class="card"><b>${n}</b><div>$${p.toFixed(2)}</div>${addBtn(n, p)}</div>`).join("")}</div>`).join("")
       : `<div><b>No Results</b><p>There are no items that match your search. Try searching for a different item.</p><button id="reset">Reset Search</button></div>`}`;
+  $("q").value = query;
   $("q").onkeydown = (e) => { if (e.key === "Enter") { query = $("q").value.trim(); store(); $("q").focus(); } };
   $("reset")?.addEventListener("click", () => { query = ""; store(); });
   document.querySelectorAll(".add").forEach((b) => b.onclick = () => { cart.push([b.dataset.n, +b.dataset.p]); update(); popup(); });
@@ -55,7 +62,8 @@ function popup() {
   d.id = "pop";
   d.setAttribute("role", "dialog");
   d.setAttribute("aria-label", "Your cart");
-  d.innerHTML = `<b>Golden Arches Diner</b> · ${cart.length} items<ul>${lines()}</ul><div>${total()} total before taxes</div><button class="go">Continue</button><button class="x">Close</button>`;
+  d.innerHTML = `<b>Golden Arches Diner</b> · ${cart.length} items<ul></ul><div>${total()} total before taxes</div><button class="go">Continue</button><button class="x">Close</button>`;
+  fillLines(d.querySelector("ul"));
   document.body.append(d);
   d.querySelector(".go").onclick = () => { d.remove(); checkout(); };
   d.querySelector(".x").onclick = () => d.remove();
@@ -71,11 +79,13 @@ function changeTime() {
 }
 function checkout() {
   $("main").innerHTML = `<h1>Checkout</h1><p>Deliver to 10 Cambridge Ave, Cambridge, MA</p><p>Scheduled delivery: Tue Oct 20, ${SLOTS[slot]}</p>
-    <h3>Cart summary</h3><ul>${lines()}</ul><p>Subtotal ${total()}</p><button id="back">Back to store</button> <button class="place" id="place">Place Order ${total()}</button>`;
+    <h3>Cart summary</h3><ul></ul><p>Subtotal ${total()}</p><button id="back">Back to store</button> <button class="place" id="place">Place Order ${total()}</button>`;
+  fillLines($("main").querySelector("ul"));
   $("back").onclick = store;
   $("place").onclick = () => {
     localStorage.setItem("breakfast-order", JSON.stringify({ items: cart.map(([n]) => n), when: `Tue Oct 20 ${SLOTS[slot]}` }));
-    $("main").innerHTML = `<h1>Order placed</h1><p>Your order from Golden Arches Diner is confirmed.</p><ul>${lines()}</ul><p>Delivery: Tue Oct 20, ${SLOTS[slot]}</p>`;
+    $("main").innerHTML = `<h1>Order placed</h1><p>Your order from Golden Arches Diner is confirmed.</p><ul></ul><p>Delivery: Tue Oct 20, ${SLOTS[slot]}</p>`;
+    fillLines($("main").querySelector("ul"));
   };
 }
 $("changeTime").onclick = changeTime;

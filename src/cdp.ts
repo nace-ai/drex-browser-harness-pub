@@ -247,22 +247,31 @@ const EDIT_COMMANDS: Record<string, string> = {
   Home: "moveToBeginningOfDocument",
 };
 // a multiple select also says which options are chosen: its selectedIndex is only the first of them
-/** The page function that sets a date or time input (this, or the input whose segment this is) to text. */
-const temporalFn = (text: string) => `function () {
+/** Parses a date and/or time from typed text into canonical HTML input strings (YYYY-MM-DD and HH:MM[:SS]). */
+export function parseTemporal(text: string): { date: string; time: string } {
+  const t = text.trim();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  let time = "";
+  let date = "";
+  const tm = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap])\.?m?\.?/i.exec(t) ?? /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(t);
+  if (tm?.[1] && tm[2]) {
+    let h = Number(tm[1]);
+    if (tm[4]) h = (h % 12) + (/p/i.test(tm[4]) ? 12 : 0);
+    time = `${pad(h)}:${pad(Number(tm[2]))}${tm[3] ? `:${pad(Number(tm[3]))}` : ""}`;
+  }
+  const iso = /(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);
+  const us = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t);
+  if (iso?.[1] && iso[2] && iso[3])
+    date = `${String(Number(iso[1])).padStart(4, "0")}-${pad(Number(iso[2]))}-${pad(Number(iso[3]))}`;
+  else if (us?.[1] && us[2] && us[3])
+    date = `${String(Number(us[3])).padStart(4, "0")}-${pad(Number(us[1]))}-${pad(Number(us[2]))}`;
+  return { date, time };
+}
+/** The page function that sets a date or time input (this, or the input whose segment this is) to parsed date/time. */
+const TEMPORAL_FN = `function (date, time) {
       let el = this;
       while (el && !(el instanceof HTMLInputElement) && el.getRootNode && el.getRootNode().host) el = el.getRootNode().host;
       if (!(el instanceof HTMLInputElement) || !/^(time|date|datetime-local|month)$/.test(el.type)) return false;
-      const t = ${JSON.stringify(text)}.trim(), pad = (n) => String(n).padStart(2, "0");
-      let time = "", date = "";
-      const tm = /(\\d{1,2}):(\\d{2})(?::(\\d{2}))?\\s*([ap])\\.?m?\\.?/i.exec(t) || /(\\d{1,2}):(\\d{2})(?::(\\d{2}))?/.exec(t);
-      if (tm) {
-        let h = Number(tm[1]);
-        if (tm[4]) h = (h % 12) + (/p/i.test(tm[4]) ? 12 : 0);
-        time = pad(h) + ":" + tm[2] + (tm[3] ? ":" + tm[3] : "");
-      }
-      const iso = /(\\d{4})-(\\d{1,2})-(\\d{1,2})/.exec(t), us = /(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/.exec(t);
-      if (iso) date = iso[1] + "-" + pad(iso[2]) + "-" + pad(iso[3]);
-      else if (us) date = us[3] + "-" + pad(us[1]) + "-" + pad(us[2]);
       const v = el.type === "time" ? time : el.type === "date" ? date : el.type === "month" ? date.slice(0, 7)
         : date && time ? date + "T" + time : "";
       if (!v) return false;
@@ -907,6 +916,10 @@ const cursorExpr = (x: number, y: number, from: [number, number], ms: number) =>
 })()`;
 const cursorVisibility = (show: boolean) =>
   `(() => { const c = document.getElementById("__drex_cursor"); if (c) c.style.visibility = "${show ? "visible" : "hidden"}"; })()`;
+const PULSE_RING_CSS =
+  "position:fixed;width:30px;height:30px;border-radius:50%;box-sizing:border-box;" +
+  "border:2px solid #1d1816;background:rgba(29,24,22,.12);box-shadow:0 0 0 2px rgba(255,255,255,.8);z-index:2147483646;pointer-events:none;" +
+  "transition:transform .45s ease-out,opacity .45s ease-out";
 
 interface KeyDef {
   key: string;
@@ -1637,11 +1650,12 @@ export class Tab {
   }
 
   /** Calls a function declaration with `this` set to the DOM node. As with eval, callers cast the result. */
-  async on(node: number, fn: string): Promise<unknown> {
+  async on(node: number, fn: string, args?: unknown[]): Promise<unknown> {
     const { object } = await this.send("DOM.resolveNode", { backendNodeId: node, objectGroup: "drex" });
     const r = await this.send("Runtime.callFunctionOn", {
       objectId: object.objectId,
       functionDeclaration: fn,
+      ...(args?.length ? { arguments: args.map((value) => ({ value })) } : {}),
       returnByValue: true,
     });
     return r.result.value;
@@ -2102,13 +2116,12 @@ export class Tab {
   /** A short ring where the agent clicks, so a person watching (or a screen recording) sees each move. */
   async pulse(x: number, y: number): Promise<void> {
     if (!this.overlay) return;
-    const css =
-      `position:fixed;left:${x - 15}px;top:${y - 15}px;width:30px;height:30px;border-radius:50%;box-sizing:border-box;` +
-      "border:2px solid #1d1816;background:rgba(29,24,22,.12);box-shadow:0 0 0 2px rgba(255,255,255,.8);z-index:2147483646;pointer-events:none;" +
-      "transition:transform .45s ease-out,opacity .45s ease-out";
+    const left = x - 15;
+    const top = y - 15;
+    if (!Number.isFinite(left) || !Number.isFinite(top)) return;
     this.ringUntil = performance.now() + 560;
     await this.eval(
-      `(() => { const d = document.createElement("div"); d.dataset.drex = "ring"; d.style.cssText = ${JSON.stringify(css)};
+      `(() => { const d = document.createElement("div"); d.dataset.drex = "ring"; d.style.cssText = "${PULSE_RING_CSS}"; d.style.left = "${left}px"; d.style.top = "${top}px";
       document.documentElement.appendChild(d);
       requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = "scale(1.9)"; d.style.opacity = "0"; }));
       setTimeout(() => d.remove(), 520); })()`,
@@ -2745,7 +2758,9 @@ export class Tab {
    * person's picker sets it: typed key by key, "8:22 AM" went into the hours segment and left the field empty. True
    * when the field now holds the value; false for any other field or a text it can't read (then it is typed). */
   async setTemporal(node: number, text: string): Promise<boolean> {
-    const done = await this.on(node, temporalFn(text)).catch(() => false);
+    const { date, time } = parseTemporal(text);
+    if (!date && !time) return false;
+    const done = await this.on(node, TEMPORAL_FN, [date, time]).catch(() => false);
     if (done) this.inputAt = performance.now();
     return done === true;
   }
@@ -2795,8 +2810,10 @@ export class Tab {
   /** setTemporal for the field the cursor is in (a "type at the cursor" move): the same "8:22 AM" went into the hours
    * segment when the move typed at the cursor instead of into a named field. */
   async setTemporalFocused(text: string): Promise<boolean> {
+    const { date, time } = parseTemporal(text);
+    if (!date && !time) return false;
     const done = await this.eval(
-      `(() => { let e = document.activeElement; while (e && e.shadowRoot && e.shadowRoot.activeElement) e = e.shadowRoot.activeElement; return e ? (${temporalFn(text)}).call(e) : false; })()`,
+      `(() => { let e = document.activeElement; while (e && e.shadowRoot && e.shadowRoot.activeElement) e = e.shadowRoot.activeElement; return e ? (${TEMPORAL_FN}).call(e, "${date}", "${time}") : false; })()`,
     ).catch(() => false);
     if (done) this.inputAt = performance.now();
     return done === true;

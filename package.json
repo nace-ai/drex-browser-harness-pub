@@ -26,16 +26,16 @@
     "@ai-sdk/fireworks": "3.0.74",
     "@ai-sdk/google": "4.0.99",
     "@ai-sdk/openai": "4.0.96",
-    "@modelcontextprotocol/sdk": "1.31.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@openrouter/ai-sdk-provider": "3.1.0",
     "ai": "7.0.143",
-    "ws": "8.21.3"
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/chrome": "0.3.5",
     "devtools-protocol": "0.0.1721602",
-    "e2b": "2.56.0",
+    "e2b": "2.68.0",
     "esbuild": "0.28.2",
     "eslint": "10.13.0",
     "globals": "17.13.0",
