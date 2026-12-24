@@ -148,3 +148,44 @@ test("a call in flight on a connection that a newer one replaces fails at once i
   assert.ok(Date.now() - t0 < 3000);
   second.ws.close();
 });
+
+test("drex_run rejects non-http(s) and malformed URLs before forwarding to the extension", async () => {
+  const forwarded = [];
+  const { ws, seen } = await fakeExtension(PORT, CODE, {
+    onRequest: (sock, m) => {
+      forwarded.push(m);
+      sock.send(JSON.stringify({ id: m.id, result: { status: "done", screenshot: null } }));
+    },
+  });
+  try {
+    assert.ok(seen.welcome);
+    for (const url of [
+      "file:///etc/passwd",
+      "javascript:alert(1)",
+      "chrome://settings",
+      "chrome-extension://abcdefghijklmnopabcdefghijklmnop/sidepanel.html",
+      "data:text/html,<h1>x</h1>",
+      "not a url",
+      "",
+    ]) {
+      const r = await mcp.callTool({ name: "drex_run", arguments: { task: "check", url } });
+      assert.equal(r.isError, true, JSON.stringify(url));
+      assert.match(text(r), /http or https/, JSON.stringify(url));
+    }
+    assert.deepEqual(seen.requests, []);
+    assert.deepEqual(forwarded, []);
+
+    for (const url of ["http://localhost:3000/signup", "https://example.com/path?a=1"]) {
+      const r = await mcp.callTool({ name: "drex_run", arguments: { task: "check", url } });
+      assert.ok(!r.isError, `${url}: ${text(r)}`);
+    }
+    const withoutUrl = await mcp.callTool({ name: "drex_run", arguments: { task: "check active tab" } });
+    assert.ok(!withoutUrl.isError, text(withoutUrl));
+    assert.deepEqual(
+      forwarded.map((m) => m.params.url),
+      ["http://localhost:3000/signup", "https://example.com/path?a=1", undefined],
+    );
+  } finally {
+    ws.close();
+  }
+});

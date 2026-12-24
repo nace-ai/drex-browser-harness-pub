@@ -215,7 +215,7 @@ async function tabsCall<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 export const attachable = (url: string | undefined): boolean =>
-  /^(https?|file):/.test(url || "") &&
+  /^https?:/.test(url || "") &&
   !/^https:\/\/(chrome\.google\.com\/webstore|chromewebstore\.google\.com)/.test(url ?? "");
 
 /** A value the code reads without checking it (a field of the LLM's answer, the move for an option, a probability

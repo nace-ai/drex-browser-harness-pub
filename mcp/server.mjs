@@ -23,6 +23,7 @@ if (!process.features.typescript) {
   process.exit(1);
 }
 const { PAIRING_VERSION, checkProof, proof, randomToken, validCode } = await import("../src/pairing.ts");
+const { checkAgentUrl } = await import("../src/agent-access.ts");
 
 const PORT = Number(process.env.DREX_BRIDGE_PORT || 47615);
 const EXTENSION_ID = process.env.DREX_EXTENSION_ID || "";
@@ -247,8 +248,8 @@ let runs = Promise.resolve(); // one browser, one run at a time: parallel drex_r
 
 async function runTool(name, args) {
   if (name === "drex_run") {
-    const go = () =>
-      call("run", { task: args.task, url: args.url, expect: args.expect, plan: args.plan }, RUN_TIMEOUT_MS);
+    const url = args.url !== undefined ? checkAgentUrl(args.url, "url") : undefined;
+    const go = () => call("run", { task: args.task, url, expect: args.expect, plan: args.plan }, RUN_TIMEOUT_MS);
     const mine = runs.then(go, go);
     runs = mine.catch(() => {});
     const r = await mine;
