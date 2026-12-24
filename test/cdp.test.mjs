@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import vm from "node:vm";
-import { keyOf, networkBusy, Tab } from "../src/cdp.ts";
+import { keyOf, networkBusy, parseTemporal, Tab } from "../src/cdp.ts";
 
 test("networkBusy ignores background requests that were open before the move (Gmail's channel)", () => {
   const input = 10_000; // the move's input event
@@ -1183,4 +1183,62 @@ test("a child frame's navigation during a read is not waited for; the main frame
   assert.equal(tab.sealNav.asked, false);
   feed(tab, "Page.frameRequestedNavigation", { frameId: "M", url: "http://shop.test/x", reason: "scriptInitiated" });
   assert.equal(tab.sealNav.asked, true);
+});
+
+test("parseTemporal extracts canonical date and time strings and ignores surrounding payload text", () => {
+  assert.deepEqual(parseTemporal("8:22 AM"), { date: "", time: "08:22" });
+  assert.deepEqual(parseTemporal("8:22 PM"), { date: "", time: "20:22" });
+  assert.deepEqual(parseTemporal("12:05 a.m."), { date: "", time: "00:05" });
+  assert.deepEqual(parseTemporal("12:30 PM"), { date: "", time: "12:30" });
+  assert.deepEqual(parseTemporal("08:22:05"), { date: "", time: "08:22:05" });
+  assert.deepEqual(parseTemporal("2026-4-8"), { date: "2026-04-08", time: "" });
+  assert.deepEqual(parseTemporal("04/08/2016"), { date: "2016-04-08", time: "" });
+  assert.deepEqual(parseTemporal("2026-12-24 8:22 PM"), { date: "2026-12-24", time: "20:22" });
+  assert.deepEqual(parseTemporal('8:22 PM"); alert(1);//'), { date: "", time: "20:22" });
+  assert.deepEqual(parseTemporal("<script>alert(1)</script>"), { date: "", time: "" });
+});
+
+test("setTemporal and setTemporalFocused pass only canonical parsed values and skip non-temporal text", async () => {
+  const tab = new Tab(7);
+  const calls = [];
+  tab.send = async (method, params) => {
+    calls.push([method, params]);
+    if (method === "DOM.resolveNode") return { object: { objectId: "obj-1" } };
+    if (method === "Runtime.callFunctionOn") return { result: { value: true } };
+    if (method === "Runtime.evaluate") return { result: { value: true } };
+    return {};
+  };
+
+  assert.equal(await tab.setTemporal(9, "plain text"), false);
+  assert.equal(await tab.setTemporalFocused("</script><img onerror=alert(1)>"), false);
+  assert.deepEqual(calls, []);
+
+  assert.equal(await tab.setTemporal(9, '04/08/2016 8:22 PM"); alert(1)'), true);
+  const callOn = calls.find(([m]) => m === "Runtime.callFunctionOn");
+  assert.ok(callOn);
+  assert.deepEqual(callOn[1].arguments, [{ value: "2016-04-08" }, { value: "20:22" }]);
+  assert.equal(callOn[1].functionDeclaration.includes("alert(1)"), false);
+
+  calls.length = 0;
+  assert.equal(await tab.setTemporalFocused('2026-12-24 8:22 AM"); alert(1)'), true);
+  const ev = calls.find(([m]) => m === "Runtime.evaluate");
+  assert.ok(ev);
+  assert.equal(ev[1].expression.includes('"2026-12-24", "08:22"'), true);
+  assert.equal(ev[1].expression.includes("alert(1)"), false);
+});
+
+test("pulse sets numeric coordinates and skips non-finite coordinates", async () => {
+  const tab = new Tab(7);
+  const evals = [];
+  tab.send = async (method, params) => {
+    if (method === "Runtime.evaluate") evals.push(params.expression);
+    return { result: { value: undefined } };
+  };
+  await tab.pulse(Number.NaN, 50);
+  await tab.pulse(10, Number.POSITIVE_INFINITY);
+  assert.deepEqual(evals, []);
+
+  await tab.pulse(100, 200);
+  assert.equal(evals.length, 1);
+  assert.equal(evals[0].includes('d.style.left = "85px"; d.style.top = "185px";'), true);
 });

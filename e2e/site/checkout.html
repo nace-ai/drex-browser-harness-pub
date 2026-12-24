@@ -16,7 +16,19 @@ const SLOTS = ["7:00 - 8:00 AM", "9:00 - 10:00 AM", "12:00 - 1:00 PM", "6:00 - 7
 const cart = [];
 const $ = (id) => document.getElementById(id);
 const total = () => `$${cart.reduce((a, [, p]) => a + p, 0).toFixed(2)}`;
-const lines = () => cart.map(([n, p]) => `<li>${n} $${p.toFixed(2)}</li>`).join("");
+const fillLines = (ul, emptyText) => {
+  if (!cart.length && emptyText) {
+    const li = document.createElement("li");
+    li.textContent = emptyText;
+    ul.append(li);
+    return;
+  }
+  for (const [n, p] of cart) {
+    const li = document.createElement("li");
+    li.textContent = `${n} $${p.toFixed(2)}`;
+    ul.append(li);
+  }
+};
 function menu() {
   $("main").innerHTML = MENU.map(([h, items]) => `<h2>${h}</h2><div class="grid">${items.map(([n, p]) =>
     `<div class="card"><b>${n}</b><div>$${p.toFixed(2)}</div><button class="add" aria-label="Add item to cart" data-n="${n}" data-p="${p}">+</button></div>`).join("")}</div>`).join("");
@@ -33,23 +45,26 @@ function popup() {
   d.id = "pop";
   d.setAttribute("role", "dialog");
   d.setAttribute("aria-label", "Your cart");
-  d.innerHTML = `<b>Burger Yurt</b> · ${cart.length} items<ul>${lines()}</ul><div>${total()} total before taxes</div><button class="cart">Go to Cart</button><button class="go">Continue</button>`;
+  d.innerHTML = `<b>Burger Yurt</b> · ${cart.length} items<ul></ul><div>${total()} total before taxes</div><button class="cart">Go to Cart</button><button class="go">Continue</button>`;
+  fillLines(d.querySelector("ul"));
   document.body.append(d);
   d.querySelector(".cart").onclick = () => { d.remove(); cartPage(); };
   d.querySelector(".go").onclick = () => { d.remove(); checkout(); };
 }
 function cartPage() {
-  $("main").innerHTML = `<h1>Your cart</h1><ul>${lines() || "<li>Empty</li>"}</ul><p>Subtotal ${total()}</p><button id="toCheckout">Checkout</button> <button id="back">Back to menu</button>`;
+  $("main").innerHTML = `<h1>Your cart</h1><ul></ul><p>Subtotal ${total()}</p><button id="toCheckout">Checkout</button> <button id="back">Back to menu</button>`;
+  fillLines($("main").querySelector("ul"), "Empty");
   $("toCheckout").onclick = checkout;
   $("back").onclick = menu;
 }
 function checkout() {
-  $("main").innerHTML = `<h1>Checkout</h1><p>Deliver to 10 Cambridge Ave, Cambridge, MA</p><ul>${lines()}</ul><p>Subtotal ${total()}</p>
+  $("main").innerHTML = `<h1>Checkout</h1><p>Deliver to 10 Cambridge Ave, Cambridge, MA</p><ul></ul><p>Subtotal ${total()}</p>
     <fieldset><legend>Delivery time</legend><label><input type="radio" name="when" value="now" checked> Standard (ASAP)</label>
     <label><input type="radio" name="when" value="later"> Schedule ahead</label><div id="sched" hidden>
     <p>${DAYS.map((d) => `<label><input type="radio" name="day" value="${d}"> ${d}</label>`).join(" ")}</p>
     <label>Time <select id="slot"><option value="">Choose a time</option>${SLOTS.map((s) => `<option>${s}</option>`).join("")}</select></label></div></fieldset>
     <button class="place" id="place">Place order</button>`;
+  fillLines($("main").querySelector("ul"));
   document.querySelectorAll("input[name=when]").forEach((r) => r.onchange = () => ($("sched").hidden = r.value !== "later" || !r.checked));
   $("place").onclick = () => {
     const later = document.querySelector("input[name=when]:checked").value === "later";
@@ -57,7 +72,9 @@ function checkout() {
     const when = later ? `${day} ${$("slot").value}`.trim() : "ASAP";
     const order = { items: cart.map(([n]) => n), when };
     localStorage.setItem("checkout-order", JSON.stringify(order));
-    $("main").innerHTML = `<h1>Order placed</h1><p>Your order from Burger Yurt is confirmed.</p><ul>${lines()}</ul><p>Delivery: ${when}, to 10 Cambridge Ave</p>`;
+    $("main").innerHTML = `<h1>Order placed</h1><p>Your order from Burger Yurt is confirmed.</p><ul></ul><p id="delivery"></p>`;
+    fillLines($("main").querySelector("ul"));
+    $("delivery").textContent = `Delivery: ${when}, to 10 Cambridge Ave`;
   };
 }
 $("cartBtn").onclick = cartPage;
